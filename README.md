@@ -83,8 +83,7 @@ java -jar target/negocio-backend.jar
 🌍 Deployment
 Currently deployed on a VPS server (Ubuntu 24.04):
 
-cpp
-Copiar código
+Url al VPS
 http://93.127.135.191:8080
 👨‍💻 Author
 José Morán
