@@ -14,7 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/messages")
 @CrossOrigin(origins = {"http://localhost:80",
-        "http://179.49.34.37:5173"})
+        "http://179.49.34.37:5173", "http://localhost:5173"})
 public class MessageController {
 
     @Autowired

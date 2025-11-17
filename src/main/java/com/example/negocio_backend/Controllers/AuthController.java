@@ -8,21 +8,23 @@ import com.example.negocio_backend.Repositories.RoleRepository;
 import com.example.negocio_backend.Repositories.UserRepository;
 import com.example.negocio_backend.Security.JwtService;
 import com.example.negocio_backend.Security.TokenJwtConfig;
+import com.example.negocio_backend.Services.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/auth")
 @CrossOrigin(origins = {"http://localhost:80",
-"http://179.49.34.37:5173"})
+"http://179.49.34.37:5173", "http://localhost:5173"})
 public class AuthController {
 
     @Autowired
@@ -42,6 +44,9 @@ public class AuthController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private EmailService emailService;
 
     // 🔹 Registro de cliente (crea User + Client)
     @PostMapping("/register")
@@ -76,7 +81,7 @@ public class AuthController {
         }
 
         user.setRoles(Collections.singletonList(role));
-        userRepository.save(user);
+       User userRegistered=  userRepository.save(user);
 
 
         Client client = new Client();
@@ -93,11 +98,11 @@ public class AuthController {
         clientRepository.save(client);
 
         // Generar token JWT
-        String token = jwtService.generateToken(email);
+        String token = jwtService.generateToken(email, identification, userRegistered.getRoles().stream().map(Role::getName).collect(Collectors.toList()));
 
         response.put("token",  token);
         response.put("username", email);
-        response.put("message", "✅ Cliente registrado exitosamente");
+        response.put("message", " Cliente registrado exitosamente");
         return response;
     }
 
@@ -113,15 +118,47 @@ public class AuthController {
                     new UsernamePasswordAuthenticationToken(username, password)
             );
 
-            String token = jwtService.generateToken(username);
+            Client client = clientRepository.findByEmail(username).orElse(null);
+            String identification = client != null ? client.getIdentification() : "N/A";
+            User user = userRepository.findByUsername(username).orElseThrow();
+
+            String token = jwtService.generateToken(username, identification, user.getRoles().stream()
+                    .map(Role::getName).collect(Collectors.toList()));
 
             response.put("token", token);
             response.put("username", username);
-            response.put("message", "✅ Login exitoso ..");
+            response.put("message", "Login exitoso ..");
         } catch (Exception e) {
-            response.put("message", "❌ Credenciales inválidas");
+            response.put("message", "Credenciales inválidas");
         }
 
         return response;
+    }
+
+    @PostMapping("/recover-password")
+    public ResponseEntity<?> recoverPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+
+        Optional<User> optionalUser = userRepository.findByUsername(email);
+        if (optionalUser.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "No existe una cuenta asociada a ese correo."));
+        }
+
+        User user = optionalUser.get();
+
+        // Generar contraseña temporal
+        String tempPassword = UUID.randomUUID().toString().substring(0, 10);
+
+        // Encriptar antes de guardar
+        user.setPassword(passwordEncoder.encode(tempPassword));
+        userRepository.save(user);
+
+        // Asunto del correo
+        String subject = "Recuperación de contraseña - VITANOVA";
+
+        emailService.sendEmail(email, subject, tempPassword);
+
+        return ResponseEntity.ok(Map.of("message", "Se ha enviado una nueva contraseña temporal a tu correo."));
     }
 }

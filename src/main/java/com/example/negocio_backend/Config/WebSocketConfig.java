@@ -14,7 +14,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws-chat").setAllowedOriginPatterns(
-                "http://localhost:80", "http://179.49.34.37:5173").withSockJS();
+                "http://localhost:5173",
+                "http://localhost",
+                "http://127.0.0.1:5173",
+                "http://179.49.34.37:5173");
     }
 
     @Override

@@ -1,92 +1,74 @@
-🏥 Biomedical Business - Backend
+🏥 VITANOVA – Biomedical Business Backend
 
-Biomedical Business is a full-featured backend application built with Spring Boot 3 for managing the operations of a biomedical engineering and hospital consultancy company.  
-It provides complete CRUD functionality for clients, products, services, invoices, and internal messaging between users and administrators.
+VITANOVA es un backend completo construido con Spring Boot 3 para gestionar la operación de una empresa real de ingeniería biomédica y consultoría hospitalaria.
 
----
+Incluye autenticación segura, CRUD completos, mensajería en tiempo real, recuperación de contraseña, y está totalmente preparado para despliegue en VPS.
 
-🚀 Main Features
+🚀 Características principales
 
-- 🔐 Authentication & Authorization with JWT
-- 👥 User and Role management (Admin / User)
-- 🧾 CRUD for Clients, Products, Services, and Invoices
-- 💬 Real-time messaging system using WebSocket (STOMP + SockJS)
-- 💾 Data persistence with JPA / Hibernate
-- ⚙️ Security layer with Spring Security + BCrypt
-- 🌐 Ready for VPS deployment (Ubuntu 24.04 + Java 21)
+🔐 Autenticación & Autorización con JWT
 
----
+👥 Gestión completa de usuarios y roles (Admin / User)
+
+🧾 CRUD profesional para:
+
+Clientes
+
+Productos
+
+Servicios
+
+Facturas
+
+Mensajes internos
+
+💬 Chat en tiempo real con WebSocket (STOMP + SockJS)
+
+📧 Sistema de recuperación de contraseña por email
+
+💾 Persistencia con JPA / Hibernate
+
+⚙️ Spring Security + BCrypt
+
+🌐 Listo para despliegue en producción (VPS Ubuntu 24.04)
 
 🧩 Tech Stack
-
-| Layer      | Technologies                                           |
-| ---------- | ------------------------------------------------------ |
-| Backend    | Java 21, Spring Boot 3, Spring Security, JPA/Hibernate |
-| Database   | MySQL                                                  |
-| Security   | JWT, BCryptPasswordEncoder                             |
-| Messaging  | WebSocket (STOMP / SockJS)                             |
-| Deployment | VPS (Ubuntu 24.04), Amazon Corretto JDK 21             |
-
----
-
-🗂️ Project Structure
-
+Capa Tecnologías
+Backend Java 21, Spring Boot 3, Spring Security, JPA/Hibernate
+Database MySQL
+Security JWT, BCryptPasswordEncoder
+Messaging WebSocket (STOMP / SockJS)
+Deployment VPS Ubuntu 24.04, Nginx, Amazon Corretto 21
+Email Gmail SMTP (App Password)
+📁 Estructura del Proyecto
 negocio-backend/
 ├── src/
 │ ├── main/
 │ │ ├── java/com/example/negocio_backend/
-│ │ │ ├── Controllers/
-│ │ │ ├── Entities/
-│ │ │ ├── Repositories/
-│ │ │ ├── Security/
-│ │ │ ├── Services/
+│ │ │ ├── controllers/
+│ │ │ ├── entities/
+│ │ │ ├── repositories/
+│ │ │ ├── security/
+│ │ │ ├── services/
 │ │ │ └── NegocioBackendApplication.java
 │ │ └── resources/
 │ │ ├── import.sql
+│ │ ├── application.properties
 │ │ └── application.example.properties
 └── pom.xml
 
-yaml
-Copiar código
+📡 Endpoints principales
+Método Endpoint Descripción
+POST /auth/login Autenticación y obtención de JWT
+POST /auth/register Registro de usuarios
+POST /auth/recover-password Nueva contraseña enviada por email
+GET /api/clients Obtener todos los clientes
+POST /api/clients Crear un cliente
+GET /api/products Obtener productos
+POST /api/invoices Crear factura
+GET /api/messages/{senderId}/{receiverId} Obtener mensajes del chat
+POST /ws-chat/send Enviar mensaje vía WebSocket
 
----
-
-📡 Main Endpoints
-
-| Method | Endpoint                                | Description                              |
-| ------ | --------------------------------------- | ---------------------------------------- |
-| `POST` | `/api/auth/login`                       | Authenticate user and generate JWT token |
-| `GET`  | `/api/clients`                          | Retrieve all clients                     |
-| `POST` | `/api/clients`                          | Create a new client                      |
-| `GET`  | `/api/products`                         | Retrieve all products                    |
-| `POST` | `/api/invoices`                         | Create a new invoice                     |
-| `GET`  | `/api/messages/{senderId}/{receiverId}` | Get chat messages between users          |
-
----
-
-⚙️ Local Setup
-
-1. Clone the repository
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/negocio-backend.git
-   cd negocio-backend
-   Create the file src/main/resources/application.properties
-   based on application.example.properties, and configure your database credentials and JWT secret.
-   ```
-
-Build and run the project:
-
-bash
-Copiar código
-mvn clean package -DskipTests
-java -jar target/negocio-backend.jar
-🌍 Deployment
-Currently deployed on a VPS server (Ubuntu 24.04):
-
-Url al VPS
-http://93.127.135.191:8080
-👨‍💻 Author
+👨‍💻 Autor
 José Morán
-Full Stack Developer | Java • Spring Boot • React
-📧 Email: josemoran.dev@gmail.com
-💼 Freelancer Profile (optional)
+Full Stack Developer — Java • Spring Boot • React

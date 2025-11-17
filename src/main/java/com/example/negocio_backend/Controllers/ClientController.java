@@ -1,7 +1,9 @@
 package com.example.negocio_backend.Controllers;
 
 import com.example.negocio_backend.Entities.Client;
+import com.example.negocio_backend.Entities.User;
 import com.example.negocio_backend.Repositories.ClientRepository;
+import com.example.negocio_backend.Repositories.UserRepository;
 import com.example.negocio_backend.Services.Interfaces.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,8 @@ public class ClientController {
 
     @Autowired
     private ClientService clientService;
+    @Autowired
+    private UserRepository userRepository;
 
     @GetMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
@@ -50,8 +54,24 @@ public class ClientController {
     public ResponseEntity<Client> update(@PathVariable Long id, @RequestBody Client client) {
         return clientService.findById(id)
                 .map(existing -> {
-                    client.setId(id);
-                    return ResponseEntity.ok(clientService.save(client));
+                    // 👇 aquí actualizamos solo lo que llega en el JSON
+                    if (client.getName() != null) existing.setName(client.getName());
+                    if (client.getLastName() != null) existing.setLastName(client.getLastName());
+                    if (client.getIdentification() != null) existing.setIdentification(client.getIdentification());
+                    if (client.getEmail() != null) existing.setEmail(client.getEmail());
+                    if (client.getPhone() != null) existing.setPhone(client.getPhone());
+                    if (client.getAddress() != null) existing.setAddress(client.getAddress());
+                    if (client.getCity() != null) existing.setCity(client.getCity());
+                    if (client.getCountry() != null) existing.setCountry(client.getCountry());
+
+                    if (existing.getUser() != null && client.getUser() != null) {
+                        User user = existing.getUser();
+                        user.setUsername(client.getUser().getUsername());
+                        userRepository.save(user);
+                    }
+
+                    Client updatedClient = clientService.save(existing);
+                    return ResponseEntity.ok(updatedClient);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

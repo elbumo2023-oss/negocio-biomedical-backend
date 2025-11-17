@@ -1,6 +1,10 @@
 package com.example.negocio_backend.Security.Filters;
 
 
+import com.example.negocio_backend.Entities.Client;
+import com.example.negocio_backend.Entities.Role;
+import com.example.negocio_backend.Repositories.ClientRepository;
+import com.example.negocio_backend.Repositories.UserRepository;
 import com.example.negocio_backend.Security.JwtService;
 import com.example.negocio_backend.Security.TokenJwtConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,6 +25,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
@@ -31,6 +36,11 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private ClientRepository clientRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     public JwtAuthenticationFilter(){
         setFilterProcessesUrl("/auth/login");
@@ -53,7 +63,10 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     @Override
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authResult) throws IOException, ServletException {
         User user = (User) authResult.getPrincipal();
-        String token = jwtService.generateToken(user.getUsername());
+        Client client= clientRepository.findByEmail(user.getUsername()).orElseThrow();
+        com.example.negocio_backend.Entities.User user1 = userRepository.findByUsername(user.getUsername()).orElseThrow();
+        String token = jwtService.generateToken(user.getUsername(), client.getIdentification(), user1.getRoles().stream()
+                .map(Role::getName).collect(Collectors.toList()));
 
         Map<String, Object> body = new HashMap<>();
         body.put("token",  token);
